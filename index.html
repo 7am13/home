@@ -1,0 +1,547 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ringo's page</title>
+    <!-- Tailwind CSS CDN 로드 --><script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        /* Inter 폰트 사용 */
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@100..900&display=swap');
+        
+        /* 커스텀 배경 및 글래스 효과를 위한 스타일 */
+        body {
+            font-family: 'Inter', sans-serif;
+            /* 멋진 맥 스타일의 그라데이션 배경: 아이시 블루 -> 연보라 -> 은은한 연핑크 */
+            background: linear-gradient(135deg, #e0f7fa, #e6e0ff, #ffeded, #fff0e0);
+            background-size: 400% 400%;
+            animation: gradient-animation 15s ease infinite;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        @keyframes gradient-animation {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+
+        /* 글래스모피즘 카드 스타일 */
+        .glass-card {
+            /* 핵심: 배경 흐림(블러) 효과 */
+            backdrop-filter: blur(16px) saturate(180%);
+            -webkit-backdrop-filter: blur(16px) saturate(180%);
+            /* 배경색: 흰색 20% 투명도 */
+            background-color: rgba(255, 255, 255, 0.2);
+            /* 테두리: 흰색 30% 투명도 */
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            /* 그림자: 부드럽고 확산된 맥 스타일 그림자 */
+            box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.1);
+        }
+
+        /* 버튼 및 대화형 요소에 호버 효과 추가 */
+        .glass-button {
+            transition: all 0.3s ease;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+        }
+        .glass-button:hover {
+            background-color: rgba(255, 255, 255, 0.4);
+            box-shadow: 0 4px 8px rgba(0,0,0,0.15);
+            transform: translateY(-2px);
+        }
+        
+        /* 커스텀 색상 정의 (파란색) */
+        .text-blue-custom { color: #002FA7; }
+        .bg-blue-custom { background-color: #002FA7; }
+
+        /* BOOKS 탭의 목록 항목 스타일 (링크가 있는 항목은 포인터 제공) */
+        .book-item {
+            cursor: default;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .book-link {
+            cursor: pointer;
+            text-decoration: underline;
+            text-underline-offset: 4px;
+            color: #002FA7; /* 링크 색상 강조 */
+            transition: color 0.15s ease;
+        }
+        .book-link:hover {
+            color: #0045e0; /* 호버 시 더 진한 파란색 */
+        }
+        
+        /* 로딩 스피너 애니메이션 (AI 기능 제거로 인해 사용되지 않지만 스타일 유지를 위해 남겨둠) */
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+        .spinner {
+            border: 2px solid #f3f3f3;
+            border-top: 2px solid #002FA7;
+            border-radius: 50%;
+            width: 1rem;
+            height: 1rem;
+            animation: spin 0.8s linear infinite;
+        }
+
+        /* 캐러셀 스타일 - 이미지 제거에 맞춰 업데이트됨 */
+        .carousel-container {
+            overflow: hidden;
+            position: relative;
+            padding: 0 40px; /* 버튼 공간 확보 */
+        }
+        .carousel-track {
+            display: flex;
+            transition: transform 0.3s ease-in-out;
+            /* 슬라이드 간 간격 (선택 사항) */
+            gap: 16px; 
+        }
+        .carousel-item {
+            flex-shrink: 0;
+            width: calc(100% - 16px); /* 100%에서 gap을 뺌 */
+            box-sizing: border-box;
+            opacity: 0.5; /* 비활성 항목은 투명하게 */
+            transition: opacity 0.3s ease-in-out;
+            display: flex; 
+            justify-content: center;
+            align-items: center;
+        }
+        .carousel-item.active {
+            opacity: 1; /* 활성 항목은 완전 불투명 */
+        }
+        /* carousel-card는 이제 링크 컨테이너입니다. */
+        .carousel-card {
+            height: 150px; /* 카드 높이 조정 */
+            width: 100%; /* 부모 아이템에 꽉 차게 */
+            position: relative; 
+            display: flex;
+            align-items: center; 
+            justify-content: center;
+            overflow: hidden; 
+            /* background-color 제거, Tailwind 클래스로 대체 */
+            color: #1f2937; /* Dark Gray 800 - Contrast for light pastel */
+            cursor: pointer; /* 전체 카드 영역이 클릭 가능함을 나타냅니다. */
+        }
+        
+        .carousel-nav-btn {
+            position: absolute;
+            top: 50%;
+            transform: translateY(-50%);
+            z-index: 10;
+            background-color: rgba(255, 255, 255, 0.7);
+            padding: 8px 12px;
+            border-radius: 50%;
+            cursor: pointer;
+            font-size: 1.5rem;
+            line-height: 1;
+            transition: background-color 0.2s;
+        }
+        .carousel-nav-btn:hover {
+            background-color: rgba(255, 255, 255, 0.9);
+        }
+        .carousel-prev { left: 0; margin-left: 0px; }
+        .carousel-next { right: 0; margin-right: 0px; }
+
+
+    </style>
+</head>
+<body class="selection:bg-pink-300 selection:text-white">
+
+    <!-- 메인 글래스모피즘 컨테이너 --><main class="glass-card max-w-4xl w-full p-6 sm:p-10 lg:p-12 rounded-3xl text-gray-800 transition-all duration-500">
+        
+        <!-- 맥 스타일의 창 닫기/최소화/확대 버튼 시뮬레이션 --><div class="flex space-x-2 mb-8">
+            <div class="w-3 h-3 bg-red-500 rounded-full hover:bg-red-600 transition duration-150 cursor-pointer" title="닫기"></div>
+            <div class="w-3 h-3 bg-yellow-500 rounded-full hover:bg-yellow-600 transition duration-150 cursor-pointer" title="최소화"></div>
+            <div class="w-3 h-3 bg-green-500 rounded-full hover:bg-green-600 transition duration-150 cursor-pointer" title="전체 화면"></div>
+        </div>
+
+        <!-- 네비게이션 메뉴 (업데이트됨) --><nav class="glass-card mb-10 p-3 rounded-xl border border-white/40 shadow-md backdrop-filter backdrop-blur-sm bg-white/30">
+            <ul id="nav-menu" class="flex justify-center space-x-4 sm:space-x-8 text-sm sm:text-base font-bold">
+                <!-- HOME 메뉴 추가 --><li><a href="#" data-id="HOME" class="nav-link py-1 px-3 rounded-xl transition duration-150 text-blue-custom">HOME</a></li>
+                <!-- data-id 및 텍스트 업데이트 --><li><a href="#" data-id="ABOUT" class="nav-link py-1 px-3 rounded-xl transition duration-150 text-blue-custom">ABOUT</a></li>
+                <li><a href="#" data-id="BOOKS" class="nav-link py-1 px-3 rounded-xl transition duration-150 text-blue-custom">BOOKS</a></li>
+                <li><a href="#" data-id="PROJECT" class="nav-link py-1 px-3 rounded-xl transition duration-150 text-blue-custom">PROJECT</a></li>
+                <li><a href="#" data-id="SELECT" class="nav-link py-1 px-3 rounded-xl transition duration-150 text-blue-custom">SELECT</a></li>
+            </ul>
+        </nav>
+
+        <!-- 동적 콘텐츠 섹션 (단일 박스로 통합) --><section id="content-display" class="glass-card p-8 rounded-2xl bg-white/50 border border-white/40 shadow-xl min-h-64">
+            <!-- JavaScript가 여기에 내용을 삽입합니다. --><h2 id="content-title" class="text-3xl font-extrabold mb-4 text-gray-900"></h2>
+            
+            <!-- 프로필 이미지가 삽입될 위치 -->
+            <!-- justify-start로 변경하여 왼쪽 정렬 --><div id="profile-image-container" class="flex justify-start mb-6"></div>
+
+            <p id="content-body" class="text-gray-700 leading-relaxed mb-6"></p>
+            
+            <!-- ABOUT 탭의 링크 그리드 컨테이너 --><div id="content-details" class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4 mt-6"></div>
+            
+            <!-- ABOUT/SELECT 외의 탭에 대한 기본 목록을 위한 대체 ul --><ul id="content-fallback" class="list-none space-y-2 text-gray-700 mt-6"></ul>
+
+            <!-- 캐러셀 컨테이너 (SELECT 탭 전용) --><div id="carousel-wrapper" class="hidden">
+                <div id="carousel-container" class="carousel-container mt-6 w-full max-w-lg mx-auto">
+                    <div id="carousel-track" class="carousel-track">
+                        <!-- 캐러셀 아이템이 여기에 삽입됩니다. --></div>
+                    <!-- 캐러셀 네비게이션 버튼 --><button id="carousel-prev" class="carousel-nav-btn carousel-prev text-blue-custom hover:text-gray-900 border-none transition-transform duration-150">&#10094;</button>
+                    <button id="carousel-next" class="carousel-nav-btn carousel-next text-blue-custom hover:text-gray-900 border-none transition-transform duration-150">&#10095;</button>
+                </div>
+            </div>
+
+            <!-- AI 응답 영역이 제거되었습니다. --><!-- 로딩 인디케이터가 제거되었습니다. --></section>
+        
+        <!-- 카피라이트 문구 --><footer class="mt-8 text-center text-sm text-gray-600/70">
+            Copyrights © by ringo All Rights Reserved
+        </footer>
+
+    </main>
+
+    <script>
+        // Gemini API 관련 상수 및 함수가 모두 제거되었습니다.
+
+        // 콘텐츠 데이터를 정의합니다.
+        const contents = {
+            // HOME 콘텐츠 추가
+            'HOME': {
+                title: '반가워요! 💙',
+                body: '링고의 홈페이지에 오신 것을 환영합니다 😆',
+                details: [],
+                type: 'list'
+            },
+            'ABOUT': {
+                title: '크리에이터 소개 🌿',
+                profileImageUrl: 'profile_image.png',
+                body: '<b>링고</b> <br> 기록하며 성장하는 사람, 꾸준히 읽고 씁니다.<br>건강한 루틴 만들기에 진심입니다.<br>현재 캐나다 토론토에서 지내고 있습니다.',
+                details: [
+                    { icon: '🏠', label: 'website', url: 'https://simpleslowday.com' },
+                    { icon: '📸', label: 'instagram', url: 'https://instagram.com/simpleslowday' },
+                    { icon: '✍🏻', label: 'blog', url: 'https://blog.naver.com/simpleslowday' }, 
+                    { icon: '☕', label: 'brunch', url: 'https://brunch.co.kr/@jamiespace' },
+                    { icon: '📰', label: 'substack', url: 'https://simpleslowday.substack.com/' }
+                ],
+                type: 'grid'
+            },
+            'BOOKS': {
+                title: '<span class="font-bold">링고 책장 📚</span>', 
+                body: '최근 읽은 책, 추천 도서 목록',
+                details: [
+                    { name: '이연실, 에세이 만드는 법', url: 'https://blog.naver.com/simpleslowday/224081741943' },
+                    { name: '김애란, 바깥은 여름', url: null }, 
+                    { name: '정유정, 영원한 천국', url: 'https://blog.naver.com/simpleslowday/223637546344' }
+                ],
+                type: 'list'
+            },
+            'PROJECT': {
+                title: '<span class="font-bold">프로젝트 📂</span>',
+                body: '현재 진행 중인 프로젝트',
+                details: [
+                    { name: '커리어 - 웹사이트 만들기' }, 
+                    { name: '커리어 - 앱 만들기' },
+                    { name: '취미 - 노션 위클리 템플릿 제작' }, 
+                    { name: '취미 - 블로그' }, 
+                    { name: '취미 - 소셜미디어 채널 정리' },
+                    { name: '건강 - 매주 식단 짜기' } 
+                ],
+                type: 'list'
+            },
+            'SELECT': {
+                title: '<span class="font-bold">링고 셀렉트 💝</span>',
+                body: '내돈내산! 취향의 큐레이션 품목들 소개',
+                details: [
+                    { name: '아이폰 17 라벤더 컬러', imageUrl: 'iphone17.jpeg', url: 'https://blog.naver.com/simpleslowday/224016147220' },
+                    { name: '키치 샴푸 & 린스바', imageUrl: 'kitsch.jpeg', url: 'https://blog.naver.com/simpleslowday/224044047010' },
+                    { name: '마욜린 델하스 다이어리 직구 후기', imageUrl: 'delhaas.jpeg', url: 'https://blog.naver.com/simpleslowday/223756517573' },
+                    { name: '알로 요가 62만원 쇼핑 후기', imageUrl: 'alo.jpg', url: 'https://blog.naver.com/simpleslowday/223696283632' },
+                    { name: '에르메스 뷰티 립 인핸서', imageUrl: 'hermes.jpeg', url: 'https://blog.naver.com/simpleslowday/223432032878' },
+                    { name: '조 말론 필로우 미스트', imageUrl: 'pmist.jpg', url: 'https://blog.naver.com/simpleslowday/223426159506' }
+                ],
+                type: 'carousel'
+            }
+        };
+
+        // DOM 요소 정의
+        const navLinks = document.querySelectorAll('.nav-link');
+        const contentTitle = document.getElementById('content-title');
+        const contentBody = document.getElementById('content-body');
+        const profileImageContainer = document.getElementById('profile-image-container'); // 새 컨테이너 추가
+        const contentDetailsGrid = document.getElementById('content-details');
+        const contentFallbackList = document.getElementById('content-fallback');
+        const carouselWrapper = document.getElementById('carousel-wrapper');
+        // AI 관련 DOM 요소 정의가 제거되었습니다.
+
+        // 활성화/비활성화 시 적용할 Tailwind CSS 클래스 
+        const DEFAULT_CLASSES = 'text-blue-custom hover:bg-white/50 hover:text-blue-custom';
+        const ACTIVE_CLASSES = 'bg-blue-custom text-white shadow-lg'; 
+
+        // 캐러셀 관련 변수
+        let currentSlide = 0;
+        let carouselItems = [];
+        let itemWidth = 0;
+        let gap = 16; // CSS의 gap 값과 동일하게 설정
+
+
+        // =========================================================================
+        // 1. 유틸리티 함수 (AI 제거)
+        // =========================================================================
+        
+        // AI API 관련 함수가 모두 제거되었습니다.
+
+
+        // =========================================================================
+        // 2. 캐러셀 함수 (SELECT 탭)
+        // =========================================================================
+
+        // 파스텔 색상 Tailwind 클래스 목록 (순환 적용)
+        const pastelColors = [
+            'bg-pink-100',      // 연한 핑크
+            'bg-blue-100',      // 연한 블루
+            'bg-green-100',     // 연한 그린
+            'bg-yellow-100',    // 연한 옐로우
+            'bg-purple-100',    // 연한 퍼플
+            'bg-indigo-100',    // 연한 인디고
+        ];
+
+        /**
+         * 캐러셀을 초기화하고 슬라이드 이벤트를 설정합니다.
+         */
+        function initCarousel() {
+            const track = document.getElementById('carousel-track');
+            const prevButton = document.getElementById('carousel-prev');
+            const nextButton = document.getElementById('carousel-next');
+
+            // 기존 아이템 제거
+            track.innerHTML = ''; 
+            carouselItems = [];
+            currentSlide = 0;
+
+            const selectData = contents['SELECT'].details;
+            
+            // 아이템 동적 생성 (이미지 없이 텍스트 카드만 생성하도록 수정)
+            selectData.forEach((item, index) => {
+                const itemDiv = document.createElement('div');
+                itemDiv.className = 'carousel-item';
+                itemDiv.setAttribute('data-index', index);
+                
+                const colorClass = pastelColors[index % pastelColors.length];
+                
+                // 1. 카드 컨테이너 (div)를 생성합니다.
+                const cardContainer = document.createElement('div');
+                // 컨테이너에 카드 배경 및 글래스모피즘 스타일 적용
+                cardContainer.className = `carousel-card glass-card rounded-xl transition-all duration-300 ${colorClass} hover:shadow-xl`;
+                
+                // 2. 제품명과 링크를 포함할 <a> 태그를 생성합니다.
+                const link = document.createElement('a');
+                link.href = item.url;
+                link.target = '_blank'; // 새 탭에서 열기
+                // 링크를 카드 영역 전체로 확장하고 중앙 정렬, 강조 스타일 적용
+                link.className = 'w-full h-full flex items-center justify-center p-4 text-center font-extrabold text-xl text-gray-800 hover:text-blue-custom transition duration-200 hover:scale-[1.01] no-underline';
+                
+                // 제품명을 링크 텍스트로 사용
+                link.textContent = item.name;
+
+                // 3. 컨테이너에 링크를 추가하고, 아이템에 컨테이너를 추가합니다.
+                cardContainer.appendChild(link);
+                itemDiv.appendChild(cardContainer);
+                track.appendChild(itemDiv);
+                carouselItems.push(itemDiv);
+            });
+
+            // 크기 계산 및 초기 위치 설정
+            updateCarouselSize();
+            updateCarouselPosition(0);
+
+            // 이벤트 리스너 추가
+            prevButton.onclick = () => updateCarouselPosition(currentSlide - 1);
+            nextButton.onclick = () => updateCarouselPosition(currentSlide + 1);
+
+            // 창 크기 조정 시 다시 계산
+            window.removeEventListener('resize', updateCarouselSize); // 중복 방지
+            window.addEventListener('resize', updateCarouselSize);
+        }
+
+        /**
+         * 캐러셀 아이템 크기를 재계산하고 트랙 길이를 설정합니다.
+         */
+        function updateCarouselSize() {
+            const container = document.getElementById('carousel-container');
+            const track = document.getElementById('carousel-track');
+            if (carouselItems.length > 0 && container) {
+                // 부모 너비 기준으로 아이템 너비 설정 (gap을 고려)
+                itemWidth = container.clientWidth; 
+                carouselItems.forEach(item => {
+                    item.style.width = `${itemWidth}px`;
+                });
+                // 트랙의 총 너비를 설정 (gap 포함)
+                track.style.width = `${(itemWidth * carouselItems.length) + (gap * (carouselItems.length - 1))}px`;
+                updateCarouselPosition(currentSlide, false); // 위치만 업데이트
+            }
+        }
+
+        /**
+         * 캐러셀 위치를 업데이트합니다.
+         * @param {number} index - 이동할 슬라이드 인덱스
+         * @param {boolean} smooth - 부드러운 전환 적용 여부
+         */
+        function updateCarouselPosition(index, smooth = true) {
+            const track = document.getElementById('carousel-track');
+            if (!track || carouselItems.length === 0) return;
+
+            // 경계 처리
+            if (index < 0) {
+                index = carouselItems.length - 1;
+            } else if (index >= carouselItems.length) {
+                index = 0;
+            }
+            currentSlide = index;
+
+            // 트랙 이동 (gap을 고려)
+            const offset = -currentSlide * (itemWidth + gap);
+            track.style.transition = smooth ? 'transform 0.3s ease-in-out' : 'none';
+            track.style.transform = `translateX(${offset}px)`;
+
+            // 활성 아이템 스타일 업데이트
+            carouselItems.forEach((item, idx) => {
+                item.classList.remove('active');
+                if (idx === currentSlide) {
+                    item.classList.add('active');
+                }
+            });
+        }
+
+
+        // =========================================================================
+        // 3. 동적 콘텐츠 로딩 함수
+        // =========================================================================
+
+        /**
+         * 선택된 메뉴 항목에 따라 콘텐츠를 업데이트합니다.
+         * @param {string} id - 메뉴 항목의 ID (예: 'HOME', 'ABOUT')
+         * @param {HTMLElement} activeElement - 현재 클릭된 <a> 요소
+         */
+        function updateContent(id, activeElement) {
+            const data = contents[id];
+
+            // AI 응답 영역 숨김 로직이 제거되었습니다.
+
+            // 1. 콘텐츠 및 구조 초기화
+            contentTitle.innerHTML = data.title;
+            contentBody.innerHTML = data.body;
+            
+            // 이미지 컨테이너 초기화 및 숨기기 (ABOUT 탭이 아닐 경우)
+            profileImageContainer.innerHTML = '';
+            profileImageContainer.style.display = 'none';
+
+            // 모든 컨테이너 숨기기
+            contentDetailsGrid.style.display = 'none';
+            contentFallbackList.style.display = 'none';
+            carouselWrapper.classList.add('hidden');
+
+
+            // 2. 탭 타입에 따른 렌더링
+            if (id === 'ABOUT') { // ABOUT 탭 (이미지, 텍스트, 링크 그리드)
+                profileImageContainer.style.display = 'flex'; // 이미지 컨테이너 보여주기
+                const img = document.createElement('img');
+                img.src = 'ringo_profile.png'; // 업로드된 이미지 파일명 사용
+                img.alt = 'Ringo Profile';
+                // 둥근 네모 (rounded-xl) 형태로 변경
+                img.className = 'w-32 h-32 rounded-xl object-cover shadow-lg mb-4';
+                profileImageContainer.appendChild(img);
+
+                contentDetailsGrid.style.display = 'grid';
+                contentDetailsGrid.innerHTML = '';
+                data.details.forEach(item => {
+                    const a = document.createElement('a');
+                    a.href = item.url;
+                    a.target = '_blank';
+                    a.className = 'glass-button flex flex-col items-center justify-center p-4 rounded-full aspect-square text-blue-custom bg-white/50 hover:bg-white/90 transition duration-150 h-32 w-full max-w-32 mx-auto';
+                    
+                    const iconSpan = document.createElement('span');
+                    iconSpan.textContent = item.icon;
+                    iconSpan.className = 'text-3xl mb-1';
+                    
+                    const labelSpan = document.createElement('span');
+                    labelSpan.textContent = item.label;
+                    labelSpan.className = 'text-sm font-semibold mt-1';
+
+                    a.appendChild(iconSpan);
+                    a.appendChild(labelSpan);
+                    contentDetailsGrid.appendChild(a);
+                });
+
+            } else if (data.type === 'list') { // HOME, BOOKS, PROJECT 탭 (일반 목록/기본 텍스트)
+                contentFallbackList.style.display = 'block';
+                contentFallbackList.innerHTML = '';
+                
+                // HOME 탭은 details가 비어 있으므로, 여기는 아무것도 렌더링되지 않고 title/body만 보입니다.
+                data.details.forEach(item => {
+                    const li = document.createElement('li');
+                    li.className = 'book-item p-3 rounded-lg hover:bg-white/60 transition duration-150';
+                    
+                    const nameSpan = document.createElement('span');
+                    nameSpan.textContent = item.name;
+                    nameSpan.className = 'font-medium text-gray-800';
+                    li.appendChild(nameSpan);
+
+                    const actionDiv = document.createElement('div');
+                    actionDiv.className = 'flex items-center space-x-3';
+                    
+                    if (item.url) {
+                        const link = document.createElement('a');
+                        link.href = item.url;
+                        link.target = '_blank';
+                        link.className = 'book-link text-sm';
+                        // 텍스트를 '📝 read full article'으로 유지합니다.
+                        link.textContent = '📝 read full article';
+                        actionDiv.appendChild(link);
+                    }
+                    
+                    // AI 관련 버튼 생성 로직이 제거되었습니다.
+                    
+                    li.appendChild(actionDiv);
+                    contentFallbackList.appendChild(li);
+                });
+            } else if (data.type === 'carousel') { // SELECT 탭 (캐러셀)
+                carouselWrapper.classList.remove('hidden');
+                initCarousel();
+            }
+
+            // 3. 현재 활성화된 네비게이션 링크 스타일 업데이트
+            navLinks.forEach(link => {
+                link.classList.remove(...ACTIVE_CLASSES.split(' '));
+                link.classList.add(...DEFAULT_CLASSES.split(' '));
+            });
+            activeElement.classList.remove(...DEFAULT_CLASSES.split(' '));
+            activeElement.classList.add(...ACTIVE_CLASSES.split(' '));
+        }
+
+        // =========================================================================
+        // 4. 초기화 및 이벤트 리스너 설정
+        // =========================================================================
+        
+        /**
+         * 페이지 로드 시 초기화 함수
+         */
+        function initialize() {
+            // 네비게이션 링크 이벤트 리스너 설정
+            navLinks.forEach(link => {
+                link.addEventListener('click', (e) => {
+                    e.preventDefault();
+                    const targetId = e.currentTarget.getAttribute('data-id');
+                    updateContent(targetId, e.currentTarget);
+                });
+            });
+
+            // 초기 콘텐츠 로딩: 'HOME' 탭으로 변경
+            const initialLink = document.querySelector('.nav-link[data-id="HOME"]');
+            if (initialLink) {
+                updateContent('HOME', initialLink);
+            }
+        }
+
+        // DOM이 완전히 로드된 후 초기화 함수 실행
+        window.addEventListener('load', initialize);
+    </script>
+</body>
+</html>
